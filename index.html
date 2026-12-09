@@ -1,806 +1,1581 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>川麻听牌·计算+练习 v20260913.1300</title>
+    <title>川麻 · 敲麻 听牌工具 v20261208.2320</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; touch-action: manipulation; }
-        body { background: #f5f5f5; font-family: "Microsoft YaHei", sans-serif; padding: 15px; }
-        .container { max-width: 550px; margin: 0 auto; background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h1 { text-align: center; font-size: 20px; margin-bottom: 5px; }
-        .mode-switch { display: flex; gap: 5px; justify-content: center; margin-bottom: 15px; }
-        .mode-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; background: #eee; }
-        .mode-btn.active { background: #2c3e50; color: white; }
-        .enhance-mode { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; padding: 10px; background: #f0f8ff; border-radius: 8px; }
-        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #ccc; transition: .4s; border-radius: 26px; }
-        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background: white; transition: .4s; border-radius: 50%; }
-        input:checked + .slider { background: #e74c3c; }
-        input:checked + .slider:before { transform: translateX(24px); }
-        .hongzhong-setting { display: none; gap: 10px; justify-content: center; margin-bottom: 15px; padding: 10px; background: #fff5f5; border-radius: 8px; }
-        .hongzhong-setting.show { display: flex; }
-        .color-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 15px; }
-        .color-tab { padding: 10px 20px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .tab-wan { background: #ffe5e5; color: #e74c3c; border: 2px solid #e74c3c; } .tab-wan.active { background: #e74c3c; color: white; }
-        .tab-tiao { background: #e5ffe7; color: #2ecc71; border: 2px solid #2ecc71; } .tab-tiao.active { background: #2ecc71; color: white; }
-        .tab-tong { background: #e5f3ff; color: #3498db; border: 2px solid #3498db; } .tab-tong.active { background: #3498db; color: white; }
-        .num-buttons { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 20px; }
-        .num-btn { padding: 12px 0; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
-        .num-btn.wan { background: #ffe5e5; color: #e74c3c; } .num-btn.tiao { background: #e5ffe7; color: #2ecc71; } .num-btn.tong { background: #e5f3ff; color: #3498db; }
-        .hand-cards { background: #f9f9f9; border-radius: 10px; padding: 15px; min-height: 100px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 15px; }
-        .card { width: 45px; height: 65px; background: white; border: 2px solid #333; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; }
-        .card.wan { color: #e74c3c; } .card.tiao { color: #2ecc71; } .card.tong { color: #3498db; }
-        .card.hongzhong { background: #ffeeee; color: #e74c3c; border-color: #e74c3c; }
-        .action-buttons { display: flex; gap: 8px; justify-content: center; margin-bottom: 15px; flex-wrap: wrap; }
-                .action-btn { padding: 10px 16px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
-        .calc-btn { background: #27ae60; color: white; }
-        .clear-btn { background: #e67e22; color: white; }
-        .random-btn { background: #8e44ad; color: white; }
-        .answer-btn { background: #2980b9; color: white; }
-        .result { padding: 12px; border-radius: 8px; text-align: center; font-size: 15px; font-weight: bold; }
-        /* 结果表格：空列自动隐藏，窄屏下只增高不横向溢出 */
-        .result-title { font-size: 14px; font-weight: bold; margin-bottom: 8px; }
-        .result-table { width: 100%; border-collapse: collapse; font-size: 13px; font-weight: normal; }
-        .result-table th, .result-table td { border: 1px solid rgba(0,0,0,0.14); padding: 6px 4px; }
-        .result-table th { background: rgba(255,255,255,0.62); font-size: 12px; font-weight: bold; text-align: center; white-space: nowrap; }
-        .result-table td.row-head { font-weight: bold; text-align: center; white-space: nowrap; }
-        .result-table td.tile-cell { text-align: center; line-height: 1.55; word-break: break-all; }
-        .result-table td.tile-empty { text-align: center; color: #8a8a8a; }
-        .success { background: #d4edda; color: #155724; }
-        .error { background: #f8d7da; color: #721c24; }
-        .info { background: #d1ecf1; color: #0c5460; }
-        .practice-controls { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 15px; }
-        .practice-controls select { padding: 8px; border-radius: 6px; border: 1px solid #ccc; }
-        .hidden { display: none !important; }
-    </style>
-</head>
-<body>
-<div class="container">
-    <h1><br>🀄 川麻听牌工具</h1>
-    <br>
-    <!-- 模式切换 -->
-    <div class="mode-switch">
-        <button class="mode-btn active" data-mode="calc">📱 计算器</button>
-        <button class="mode-btn" data-mode="practice">📚 练习模式</button>
-    </div>
-
-    <!-- 血流红中增强开关（两种模式共用） -->
-    <div class="enhance-mode">
-        <span class="enhance-label">血流红中（百搭）</span>
-        <label class="switch">
-            <input type="checkbox" id="enhanceSwitch">
-            <span class="slider"></span>
-        </label>
-    </div>
-
-    <!-- 红中/缺门设置 -->
-    <div class="hongzhong-setting" id="hongzhongSetting">
-        <div class="hongzhong-num">
-            <label>红中数量：</label>
-            <select id="hongzhongCount">
-                <option value="0">0张</option><option value="1">1张</option><option value="2">2张</option><option value="3">3张</option><option value="4">4张</option>
-            </select>
-        </div>
-        <div class="quemen-select">
-            <label>缺门花色：</label>
-            <select id="quemenType">
-                <option value="none">不缺门</option><option value="wan">缺万</option><option value="tiao">缺条</option><option value="tong">缺筒</option>
-            </select>
-        </div>
-    </div>
-
-    <!-- 计算器模式专用：花色与数字选择区 -->
-    <div id="calcInputArea">
-        <div class="color-tabs">
-            <button class="color-tab tab-wan active" data-type="wan">万</button>
-            <button class="color-tab tab-tiao" data-type="tiao">条</button>
-            <button class="color-tab tab-tong" data-type="tong">筒</button>
-        </div>
-        <div class="num-buttons" id="numButtons">
-            <button class="num-btn wan">1</button><button class="num-btn wan">2</button><button class="num-btn wan">3</button>
-            <button class="num-btn wan">4</button><button class="num-btn wan">5</button><button class="num-btn wan">6</button>
-            <button class="num-btn wan">7</button><button class="num-btn wan">8</button><button class="num-btn wan">9</button>
-        </div>
-    </div>
-
-    <!-- 练习模式专用：控制区（初始隐藏） -->
-    <div id="practiceInputArea" class="practice-controls hidden">
-        <label>手牌张数:</label>
-        <select id="handSizeSelect">
-            <option value="1">1张</option><option value="4">4张</option><option value="7">7张</option>
-            <option value="10">10张</option><option value="13" selected>13张</option>
-        </select>
-        <button class="action-btn random-btn" id="practiceRandomBtn">🎲 随机发牌</button>
-        <button class="action-btn answer-btn" id="showAnswerBtn">🔎 显示答案</button>
-    </div>
-
-    <!-- 手牌展示区（通用） -->
-    <div class="hand-cards" id="handCards"></div>
-
-    <!-- 计算器模式操作按钮 -->
-    <div class="action-buttons" id="calcActions">
-        <button class="action-btn calc-btn" id="calcBtn">🔍 算听牌</button>
-        <button class="action-btn clear-btn" id="clearBtn">🗑️ 清空</button>
-    </div>
-
-    <!-- 练习模式操作按钮（独立） -->
-    <div class="action-buttons hidden" id="practiceActions">
-        <button class="action-btn clear-btn" id="practiceClearBtn">🔄 清空重选</button>
-    </div>
-
-    <!-- 结果展示区 -->
-    <div class="result" id="result"></div>
-</div>
-
-<script>
-    (function(){
-        "use strict";
-
-        // ---------- 全局状态 ----------
-        let currentMode = 'calc';            // 'calc' 或 'practice'
-        let currentType = 'wan';
-        let handCards = [];                  // 普通手牌 {type, num}
-        let isEnhanceMode = false;
-        let hongzhongCount = 0;
-        let quemenType = 'none';
-
-        // 练习模式专用：当前题目手牌（不可编辑）
-        let practiceHandCards = [];
-
-        // DOM 元素
-        const modeBtns = document.querySelectorAll('.mode-btn');
-        const calcInputArea = document.getElementById('calcInputArea');
-        const practiceInputArea = document.getElementById('practiceInputArea');
-        const calcActions = document.getElementById('calcActions');
-        const practiceActions = document.getElementById('practiceActions');
-        const colorTabs = document.querySelectorAll('.color-tab');
-        const numButtons = document.getElementById('numButtons');
-        const handCardsEl = document.getElementById('handCards');
-        const calcBtn = document.getElementById('calcBtn');
-        const clearBtn = document.getElementById('clearBtn');
-        const practiceClearBtn = document.getElementById('practiceClearBtn');
-        const resultEl = document.getElementById('result');
-        const enhanceSwitch = document.getElementById('enhanceSwitch');
-        const hongzhongSetting = document.getElementById('hongzhongSetting');
-        const hongzhongCountSelect = document.getElementById('hongzhongCount');
-        const quemenTypeSelect = document.getElementById('quemenType');
-        const handSizeSelect = document.getElementById('handSizeSelect');
-        const practiceRandomBtn = document.getElementById('practiceRandomBtn');
-        const showAnswerBtn = document.getElementById('showAnswerBtn');
-
-        // ---------- 辅助函数 ----------
-        function typeToChinese(t) { return {wan:'万',tiao:'条',tong:'筒'}[t] || t; }
-        function cardKey(c) { return c.type + ',' + c.num; }
-
-        // 更新数字按钮颜色
-        function updateNumBtnColor() {
-            document.querySelectorAll('.num-btn').forEach(btn => {
-                btn.className = `num-btn ${currentType}`;
-            });
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
         }
 
-        // 渲染手牌（根据当前模式展示对应手牌）
-        function renderHandCards() {
-            handCardsEl.innerHTML = '';
-            const cardsToShow = (currentMode === 'calc') ? handCards : practiceHandCards;
-            
-            const sorted = [...cardsToShow].sort((a,b) => {
-                if(a.type !== b.type) return a.type.localeCompare(b.type);
-                return a.num - b.num;
-            });
-            
-            sorted.forEach((card, idx) => {
-                const el = document.createElement('div');
-                el.className = `card ${card.type}`;
-                el.textContent = card.num;
-                // 计算器模式可点击删除；练习模式不可删除
-                if (currentMode === 'calc') {
-                    el.style.cursor = 'pointer';
-                    el.onclick = () => {
-                        // 找到原始数组中的位置（考虑排序）
-                        const realIdx = handCards.findIndex(c => c.type===card.type && c.num===card.num);
-                        if(realIdx !== -1) handCards.splice(realIdx, 1);
-                        renderHandCards();
-                        resultEl.innerHTML = '';
-                    };
-                } else {
-                    el.style.cursor = 'default';
-                }
-                handCardsEl.appendChild(el);
-            });
+        body {
+            background: #f5f5f5;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            padding: 15px;
+        }
 
-            // 红中展示（不可删除）
-            if(isEnhanceMode && hongzhongCount > 0) {
-                for(let i=0; i<hongzhongCount; i++) {
-                    const el = document.createElement('div');
-                    el.className = 'card hongzhong';
-                    el.textContent = '中';
-                    el.title = '红中（百搭）';
-                    handCardsEl.appendChild(el);
-                }
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #8a8a8a;
+            margin-bottom: 14px;
+        }
+
+        /* 一级：麻将种类切换 */
+        .game-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .game-btn {
+            flex: 1;
+            padding: 11px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #eef0f3;
+            color: #5b6674;
+            transition: background .25s, color .25s, box-shadow .25s, transform .1s;
+        }
+
+        .game-btn:active {
+            transform: translateY(1px);
+        }
+
+        .game-btn[data-game="chuanma"].active {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(44, 62, 80, .28);
+        }
+
+        .game-btn[data-game="qiaoma"].active {
+            background: linear-gradient(135deg, #8e5fd0, #7b4fb5);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(123, 79, 181, .28);
+        }
+
+        /* 二级：模式切换 —— 普通灰胶囊轨道 + 左右滑动开关 */
+        .mode-switch {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            padding: 4px;
+            margin-bottom: 15px;
+            border-radius: 999px;
+            background: #e6e8eb;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, .08);
+        }
+
+        /* 滑块：宽高恰为轨道内半区，位移 100% 正好落位，无需硬编码像素 */
+        .mode-switch::before {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            border-radius: 999px;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .16), 0 1px 1px rgba(0, 0, 0, .06);
+            transition: transform .3s cubic-bezier(.4, .2, .2, 1);
+            z-index: 0;
+        }
+
+        .mode-switch[data-active="practice"]::before {
+            transform: translateX(100%);
+        }
+
+        .mode-btn {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            padding: 11px 0;
+            border: none;
+            border-radius: 999px;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 700;
+            color: #8b939e;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: color .25s, transform .12s;
+        }
+
+        .mode-btn.active {
+            color: #2c3e50;
+        }
+
+        .mode-btn:active {
+            transform: scale(.98);
+        }
+
+        .mode-btn:focus-visible {
+            outline: 2px solid #a9b2bd;
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mode-switch::before { transition: none; }
+            .mode-btn { transition: none; }
+        }
+
+        .enhance-mode {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f0f8ff;
+            border-radius: 8px;
+        }
+
+        .qiaoma-hint {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #f3eefb;
+            color: #7b4fb5;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #ccc;
+            transition: .4s;
+            border-radius: 26px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background: #e74c3c;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(24px);
+        }
+
+        .hongzhong-setting {
+            display: none;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #fff5f5;
+            border-radius: 8px;
+        }
+
+        .hongzhong-setting.show {
+            display: flex;
+        }
+
+        .color-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .color-tab {
+            flex: 1 1 0;
+            min-width: 64px;
+            padding: 10px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform .1s;
+        }
+
+        .color-tab:active {
+            transform: translateY(1px);
+        }
+
+        .tab-wan {
+            background: #ffe5e5;
+            color: #e74c3c;
+            border: 2px solid #e74c3c;
+        }
+
+        .tab-wan.active {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .tab-tiao {
+            background: #e5ffe7;
+            color: #2ecc71;
+            border: 2px solid #2ecc71;
+        }
+
+        .tab-tiao.active {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .tab-tong {
+            background: #e5f3ff;
+            color: #3498db;
+            border: 2px solid #3498db;
+        }
+
+        .tab-tong.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .tab-feng {
+            background: #f3eefb;
+            color: #7b4fb5;
+            border: 2px solid #7b4fb5;
+        }
+
+        .tab-feng.active {
+            background: #7b4fb5;
+            color: white;
+        }
+
+        .num-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .num-buttons.feng-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .num-btn {
+            padding: 12px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform .1s, filter .15s;
+        }
+
+        .num-btn:active {
+            transform: translateY(1px);
+        }
+
+        .num-btn:hover {
+            filter: brightness(0.96);
+        }
+
+        .num-btn.wan {
+            background: #ffe5e5;
+            color: #e74c3c;
+        }
+
+        .num-btn.tiao {
+            background: #e5ffe7;
+            color: #2ecc71;
+        }
+
+        .num-btn.tong {
+            background: #e5f3ff;
+            color: #3498db;
+        }
+
+        .num-btn.feng {
+            background: #f3eefb;
+            color: #7b4fb5;
+        }
+
+        .hand-cards {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 100px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+            animation: fadeIn .18s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: .35;
+            }
+
+            to {
+                opacity: 1;
             }
         }
 
-        // 刷新UI模式
-        function setMode(mode) {
-            currentMode = mode;
-            modeBtns.forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.mode === mode);
-            });
-            
-            if (mode === 'calc') {
-                calcInputArea.classList.remove('hidden');
-                practiceInputArea.classList.add('hidden');
-                calcActions.classList.remove('hidden');
-                practiceActions.classList.add('hidden');
-                // 清空练习手牌显示，恢复计算器手牌
-            } else {
-                calcInputArea.classList.add('hidden');
-                practiceInputArea.classList.remove('hidden');
-                calcActions.classList.add('hidden');
-                practiceActions.classList.remove('hidden');
-                // 如果练习手牌为空，自动生成一副默认13张
-                if (practiceHandCards.length === 0) {
+        .card {
+            width: 45px;
+            height: 65px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            transition: box-shadow .15s, transform .15s;
+        }
+
+        .card.wan {
+            color: #e74c3c;
+        }
+
+        .card.tiao {
+            color: #2ecc71;
+        }
+
+        .card.tong {
+            color: #3498db;
+        }
+
+        .card.feng {
+            color: #7b4fb5;
+            background: linear-gradient(180deg, #f6f1fd, #e4d8f5);
+            font-size: 17px;
+        }
+
+        .card.hongzhong {
+            background: #ffeeee;
+            color: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        .card.deletable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .16);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform .1s, filter .15s;
+        }
+
+        .action-btn:active {
+            transform: translateY(1px);
+        }
+
+        .action-btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .calc-btn {
+            background: #27ae60;
+            color: white;
+        }
+
+        .clear-btn {
+            background: #e67e22;
+            color: white;
+        }
+
+        .random-btn {
+            background: #8e44ad;
+            color: white;
+        }
+
+        .answer-btn {
+            background: #2980b9;
+            color: white;
+        }
+
+        .result {
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .result:empty {
+            padding: 0;
+        }
+
+        /* 结果表格：空列自动隐藏，窄屏下只增高不横向溢出 */
+        .result-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .result-table th,
+        .result-table td {
+            border: 1px solid rgba(0, 0, 0, 0.14);
+            padding: 6px 4px;
+        }
+
+        .result-table th {
+            background: rgba(255, 255, 255, 0.62);
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .result-table th.col-qingyise {
+            background: #fff6d9;
+        }
+
+        .result-table th.col-hunyise {
+            background: #f5edff;
+        }
+
+        .result-table td.row-head {
+            font-weight: bold;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .result-table td.tile-cell {
+            text-align: center;
+            line-height: 1.55;
+            word-break: break-all;
+        }
+
+        .result-table td.tile-empty {
+            text-align: center;
+            color: #8a8a8a;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .practice-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .practice-controls select {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1><br>🀄 川麻 / 敲麻 听牌工具</h1>
+        <div class="subtitle">选麻将种类 → 选模式 → 输入手牌</div>
+
+        <!-- 一级：麻将种类 -->
+        <div class="game-tabs">
+            <button class="game-btn active" data-game="chuanma">川麻</button>
+            <button class="game-btn" data-game="qiaoma">敲麻（上海）</button>
+        </div>
+
+        <!-- 二级：模式切换 -->
+        <div class="mode-switch" data-active="calc">
+            <button class="mode-btn active" data-mode="calc">📱 计算器</button>
+            <button class="mode-btn" data-mode="practice">📚 练习模式</button>
+        </div>
+
+        <!-- 血洗红中增强开关（仅川麻） -->
+        <div class="enhance-mode" id="enhanceModeWrap">
+            <span class="enhance-label">血流红中（百搭）</span>
+            <label class="switch">
+                <input type="checkbox" id="enhanceSwitch">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <!-- 敲麻规则提示（仅敲麻） -->
+        <div class="qiaoma-hint hidden" id="qiaomaHint">敲麻：无百搭，东南西北为字牌（不可组顺）</div>
+
+        <!-- 红中/缺门设置（仅川麻） -->
+        <div class="hongzhong-setting" id="hongzhongSetting">
+            <div class="hongzhong-num">
+                <label>红中数量：</label>
+                <select id="hongzhongCount">
+                    <option value="0">0张</option>
+                    <option value="1">1张</option>
+                    <option value="2">2张</option>
+                    <option value="3">3张</option>
+                    <option value="4">4张</option>
+                </select>
+            </div>
+            <div class="quemen-select">
+                <label>缺门花色：</label>
+                <select id="quemenType">
+                    <option value="none">不缺门</option>
+                    <option value="wan">缺万</option>
+                    <option value="tiao">缺条</option>
+                    <option value="tong">缺筒</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 计算器模式专用：花色与数字选择区 -->
+        <div id="calcInputArea">
+            <div class="color-tabs">
+                <button class="color-tab tab-wan active" data-type="wan">万</button>
+                <button class="color-tab tab-tiao" data-type="tiao">条</button>
+                <button class="color-tab tab-tong" data-type="tong">筒</button>
+                <button class="color-tab tab-feng hidden" data-type="feng">风</button>
+            </div>
+            <div class="num-buttons" id="numButtons">
+                <button class="num-btn wan" data-num="1">1</button><button class="num-btn wan"
+                    data-num="2">2</button><button class="num-btn wan" data-num="3">3</button>
+                <button class="num-btn wan" data-num="4">4</button><button class="num-btn wan"
+                    data-num="5">5</button><button class="num-btn wan" data-num="6">6</button>
+                <button class="num-btn wan" data-num="7">7</button><button class="num-btn wan"
+                    data-num="8">8</button><button class="num-btn wan" data-num="9">9</button>
+            </div>
+            <div class="num-buttons feng-grid hidden" id="numButtonsFeng">
+                <button class="num-btn feng" data-num="1">东</button>
+                <button class="num-btn feng" data-num="2">南</button>
+                <button class="num-btn feng" data-num="3">西</button>
+                <button class="num-btn feng" data-num="4">北</button>
+            </div>
+        </div>
+
+        <!-- 练习模式专用：控制区（初始隐藏） -->
+        <div id="practiceInputArea" class="practice-controls hidden">
+            <label>手牌张数:</label>
+            <select id="handSizeSelect">
+                <option value="1">1张</option>
+                <option value="4">4张</option>
+                <option value="7">7张</option>
+                <option value="10">10张</option>
+                <option value="13" selected>13张</option>
+            </select>
+            <button class="action-btn random-btn" id="practiceRandomBtn">🎲 随机发牌</button>
+            <button class="action-btn answer-btn" id="showAnswerBtn">🔎 显示答案</button>
+        </div>
+
+        <!-- 手牌展示区（通用） -->
+        <div class="hand-cards" id="handCards"></div>
+
+        <!-- 计算器模式操作按钮 -->
+        <div class="action-buttons" id="calcActions">
+            <button class="action-btn calc-btn" id="calcBtn">🔍 算听牌</button>
+            <button class="action-btn clear-btn" id="clearBtn">🗑️ 清空</button>
+        </div>
+
+        <!-- 练习模式操作按钮（独立） -->
+        <div class="action-buttons hidden" id="practiceActions">
+            <button class="action-btn clear-btn" id="practiceClearBtn">🔄 清空重选</button>
+        </div>
+
+        <!-- 结果展示区 -->
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // ---------- 规则配置：一处定义，渲染与判定共用 ----------
+            const GAME_CONFIG = {
+                chuanma: {
+                    label: '川麻',
+                    suits: ['wan', 'tiao', 'tong'],
+                    hasHonor: false,          // 是否有字牌（风）
+                    allowEnhance: true,       // 是否显示血流红中/缺门设置区
+                    maxSuits: 2,              // 手牌花色门数上限
+                    columns: [
+                        { key: 'ping', title: '平胡' },
+                        { key: 'peng', title: '碰碰胡' },
+                        { key: 'qidui', title: '七小对' }
+                    ]
+                },
+                qiaoma: {
+                    label: '敲麻',
+                    suits: ['wan', 'tiao', 'tong', 'feng'],
+                    hasHonor: true,
+                    allowEnhance: false,
+                    maxSuits: Infinity,
+                    columns: [
+                        { key: 'ping', title: '平胡' },
+                        { key: 'peng', title: '碰碰胡' },
+                        { key: 'hunyise', title: '混一色' },
+                        { key: 'qingyise', title: '清一色' }
+                    ]
+                }
+            };
+
+            const SUIT_ORDER = { wan: 0, tiao: 1, tong: 2, feng: 3 };
+            const NUM_SUITS = ['wan', 'tiao', 'tong'];
+            const HONOR_SUIT = 'feng';
+            const HONOR_NAMES = { 1: '东', 2: '南', 3: '西', 4: '北' };
+
+            // ---------- 全局状态 ----------
+            let currentGame = 'chuanma';         // 'chuanma' 或 'qiaoma'
+            let currentMode = 'calc';            // 'calc' 或 'practice'
+            let currentType = 'wan';
+            let handCards = [];                  // 当前游戏的普通手牌 {type, num}
+            let isEnhanceMode = false;
+            let hongzhongCount = 0;
+            let quemenType = 'none';
+            let practiceHandCards = [];          // 当前游戏的练习手牌
+
+            // 两套麻将各自的手牌状态，切换时先存后取，互不污染
+            const savedState = {
+                chuanma: { hand: [], practice: [], type: 'wan' },
+                qiaoma: { hand: [], practice: [], type: 'wan' }
+            };
+
+            // DOM 元素
+            const gameBtns = document.querySelectorAll('.game-btn');
+            const modeBtns = document.querySelectorAll('.mode-btn');
+            const modeSwitchEl = document.querySelector('.mode-switch');
+            const calcInputArea = document.getElementById('calcInputArea');
+            const practiceInputArea = document.getElementById('practiceInputArea');
+            const calcActions = document.getElementById('calcActions');
+            const practiceActions = document.getElementById('practiceActions');
+            const colorTabs = document.querySelectorAll('.color-tab');
+            const fengTab = document.querySelector('.color-tab[data-type="feng"]');
+            const numButtons = document.getElementById('numButtons');
+            const numButtonsFeng = document.getElementById('numButtonsFeng');
+            const handCardsEl = document.getElementById('handCards');
+            const calcBtn = document.getElementById('calcBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const practiceClearBtn = document.getElementById('practiceClearBtn');
+            const resultEl = document.getElementById('result');
+            const enhanceModeWrap = document.getElementById('enhanceModeWrap');
+            const enhanceSwitch = document.getElementById('enhanceSwitch');
+            const qiaomaHint = document.getElementById('qiaomaHint');
+            const hongzhongSetting = document.getElementById('hongzhongSetting');
+            const hongzhongCountSelect = document.getElementById('hongzhongCount');
+            const quemenTypeSelect = document.getElementById('quemenType');
+            const handSizeSelect = document.getElementById('handSizeSelect');
+            const practiceRandomBtn = document.getElementById('practiceRandomBtn');
+            const showAnswerBtn = document.getElementById('showAnswerBtn');
+
+            // ---------- 辅助函数 ----------
+            function cfg() { return GAME_CONFIG[currentGame]; }
+            function typeToChinese(t) { return { wan: '万', tiao: '条', tong: '筒', feng: '风' }[t] || t; }
+            function cardKey(c) { return c.type + ',' + c.num; }
+            function isHonor(c) { return c.type === HONOR_SUIT; }
+            // 牌面/文案名：序数牌「3万」，字牌「东风」
+            function tileName(c) {
+                if (c.type === HONOR_SUIT) return (HONOR_NAMES[c.num] || '字') + '风';
+                return c.num + typeToChinese(c.type);
+            }
+            // 牌面文字：序数牌「3」，字牌「东」
+            function tileFace(c) {
+                if (c.type === HONOR_SUIT) return HONOR_NAMES[c.num] || '字';
+                return String(c.num);
+            }
+            function sortCards(list) {
+                return [...list].sort((a, b) => (SUIT_ORDER[a.type] - SUIT_ORDER[b.type]) || (a.num - b.num));
+            }
+
+            // 更新数字按钮颜色（两组按钮统一跟随当前花色）
+            function updateNumBtnColor() {
+                document.querySelectorAll('.num-btn').forEach(btn => {
+                    btn.className = 'num-btn ' + currentType;
+                });
+            }
+
+            // 花色页签高亮同步
+            function syncColorTabs() {
+                colorTabs.forEach(t => t.classList.toggle('active', t.dataset.type === currentType));
+            }
+
+            // 数字区 / 字牌区切换
+            function syncNumArea() {
+                const isFeng = (currentType === HONOR_SUIT);
+                numButtons.classList.toggle('hidden', isFeng);
+                numButtonsFeng.classList.toggle('hidden', !isFeng);
+                updateNumBtnColor();
+            }
+
+            // ---------- 手牌渲染 ----------
+            function renderHandCards() {
+                handCardsEl.innerHTML = '';
+                const cardsToShow = (currentMode === 'calc') ? handCards : practiceHandCards;
+                const sorted = sortCards(cardsToShow);
+
+                sorted.forEach(card => {
+                    const el = document.createElement('div');
+                    el.className = `card ${card.type}`;
+                    el.textContent = tileFace(card);
+                    if (card.type === HONOR_SUIT) el.title = tileName(card);
+                    // 计算器模式可点击删除；练习模式不可删除
+                    if (currentMode === 'calc') {
+                        el.classList.add('deletable');
+                        el.style.cursor = 'pointer';
+                        el.onclick = () => {
+                            const realIdx = handCards.findIndex(c => c.type === card.type && c.num === card.num);
+                            if (realIdx !== -1) handCards.splice(realIdx, 1);
+                            renderHandCards();
+                            resultEl.innerHTML = '';
+                        };
+                    } else {
+                        el.style.cursor = 'default';
+                    }
+                    handCardsEl.appendChild(el);
+                });
+
+                // 红中展示（不可删除，仅川麻 + 血流红中）
+                if (currentGame === 'chuanma' && isEnhanceMode && hongzhongCount > 0) {
+                    for (let i = 0; i < hongzhongCount; i++) {
+                        const el = document.createElement('div');
+                        el.className = 'card hongzhong';
+                        el.textContent = '中';
+                        el.title = '红中（百搭）';
+                        handCardsEl.appendChild(el);
+                    }
+                }
+            }
+
+            // ---------- 一级：麻将种类切换 ----------
+            function setGame(game) {
+                if (!GAME_CONFIG[game]) return;
+
+                // 先把当前 game 的状态存起来
+                savedState[currentGame] = { hand: handCards, practice: practiceHandCards, type: currentType };
+                currentGame = game;
+                const st = savedState[game];
+                handCards = st.hand;
+                practiceHandCards = st.practice;
+                currentType = st.type;
+
+                const c = GAME_CONFIG[game];
+                gameBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.game === game));
+
+                // 规则区按游戏显隐
+                enhanceModeWrap.classList.toggle('hidden', !c.allowEnhance);
+                qiaomaHint.classList.toggle('hidden', !!c.allowEnhance);
+                hongzhongSetting.classList.toggle('show', c.allowEnhance && isEnhanceMode);
+
+                // 风牌入口
+                fengTab.classList.toggle('hidden', !c.hasHonor);
+                if (!c.hasHonor && currentType === HONOR_SUIT) currentType = 'wan';
+                syncColorTabs();
+                syncNumArea();
+
+                renderHandCards();
+                resultEl.innerHTML = '';
+
+                if (currentMode === 'practice' && practiceHandCards.length === 0) {
                     generatePracticeHand();
                 }
             }
-            renderHandCards();
-            resultEl.innerHTML = '';
-        }
 
-        // 显示结果
-        function showResult(html, cls) {
-            resultEl.className = `result ${cls}`;
-            resultEl.innerHTML = html;
-        }
+            // 刷新 UI 模式
+            function setMode(mode) {
+                currentMode = mode;
+                modeBtns.forEach(btn => {
+                    const on = (btn.dataset.mode === mode);
+                    btn.classList.toggle('active', on);
+                    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                if (modeSwitchEl) modeSwitchEl.dataset.active = mode;
 
-        // ---------- 结果表格渲染 ----------
-        // 牌型列固定顺序：平胡 → 碰碰胡 → 七小对；某列在所有行都为空则不渲染该列
-        const TING_COLUMNS = [
-            { key: 'ping',  title: '平胡' },
-            { key: 'peng',  title: '碰碰胡' },
-            { key: 'qidui', title: '七小对' }
-        ];
+                if (mode === 'calc') {
+                    calcInputArea.classList.remove('hidden');
+                    practiceInputArea.classList.add('hidden');
+                    calcActions.classList.remove('hidden');
+                    practiceActions.classList.add('hidden');
+                } else {
+                    calcInputArea.classList.add('hidden');
+                    practiceInputArea.classList.remove('hidden');
+                    calcActions.classList.add('hidden');
+                    practiceActions.classList.remove('hidden');
+                    // 练习手牌为空时自动生成一副默认手牌
+                    if (practiceHandCards.length === 0) generatePracticeHand();
+                }
+                renderHandCards();
+                resultEl.innerHTML = '';
+            }
 
-        // 把听口列表按牌型拆成三列，七小对列额外标注子型名
-        function splitTingByType(list) {
-            const cols = { ping: [], peng: [], qidui: [] };
-            list.forEach(p => {
-                const name = `${p.num}${typeToChinese(p.type)}`;
-                if(p.ping) cols.ping.push(name);
-                if(p.peng) cols.peng.push(name);
-                if(p.qidui) cols.qidui.push(`${name}（${p.qidui}）`);
-            });
-            return cols;
-        }
+            // 显示结果
+            function showResult(html, cls) {
+                resultEl.className = `result ${cls}`;
+                resultEl.innerHTML = html;
+            }
 
-        // 生成结果表格；全部牌型列均为空时返回 null，由调用方退化为文字
-        function renderResultTable(opts) {
-            const rows = opts.rows || [];
-            const cols = TING_COLUMNS.filter(c => rows.some(r => (r[c.key] || []).length > 0));
-            if(cols.length === 0) return null;
+            // ---------- 结果表格渲染 ----------
+            function tingColumns() { return cfg().columns; }
 
-            const head = `<tr><th>${opts.headLabel}</th>${cols.map(c => `<th>${c.title}</th>`).join('')}</tr>`;
-            const body = rows.map(r => {
-                const cells = cols.map(c => {
-                    const txt = (r[c.key] || []).join('、');
-                    return txt ? `<td class="tile-cell">${txt}</td>` : `<td class="tile-empty">—</td>`;
+            // 把听口列表按当前游戏的牌型列拆开
+            function splitTingByType(list) {
+                const cols = {};
+                tingColumns().forEach(c => { cols[c.key] = []; });
+                list.forEach(p => {
+                    const name = tileName(p);
+                    tingColumns().forEach(c => {
+                        const v = p[c.key];
+                        if (!v) return;
+                        cols[c.key].push(c.key === 'qidui' ? `${name}（${v}）` : name);
+                    });
+                });
+                return cols;
+            }
+
+            // 生成结果表格；全部牌型列均为空时返回 null，由调用方退化为文字
+            function renderResultTable(opts) {
+                const rows = opts.rows || [];
+                const cols = tingColumns().filter(c => rows.some(r => (r[c.key] || []).length > 0));
+                if (cols.length === 0) return null;
+
+                const head = `<tr><th>${opts.headLabel}</th>${cols.map(c => `<th class="col-${c.key}">${c.title}</th>`).join('')}</tr>`;
+                const body = rows.map(r => {
+                    const cells = cols.map(c => {
+                        const txt = (r[c.key] || []).join('、');
+                        return txt ? `<td class="tile-cell">${txt}</td>` : `<td class="tile-empty">—</td>`;
+                    }).join('');
+                    return `<tr><td class="row-head">${r.head}</td>${cells}</tr>`;
                 }).join('');
-                return `<tr><td class="row-head">${r.head}</td>${cells}</tr>`;
-            }).join('');
 
-            const title = opts.title ? `<div class="result-title">${opts.title}</div>` : '';
-            return `${title}<table class="result-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
-        }
-
-        // ---------- 胡牌判定算法（与之前相同）----------
-        function isHuBasic(cards) {
-            const m = {};
-            cards.forEach(c => { const k = cardKey(c); m[k] = (m[k]||0)+1; });
-            return isHuBasicCounts(m);
-        }
-
-        // 与 isHuBasic 语义相同，直接接受「牌面 -> 张数」计数表
-        function isHuBasicCounts(m) {
-            const keys = Object.keys(m);
-            for(const eye of keys) {
-                if(m[eye] < 2) continue;
-                const cp = {...m};
-                cp[eye] -= 2;
-                if(cp[eye] === 0) delete cp[eye];
-                if(checkGroup(cp)) return true;
-            }
-            return false;
-        }
-
-        function checkGroup(g) {
-            const m = {...g};
-            const keys = Object.keys(m).sort();
-            for(const k of keys) {
-                if(!m[k]) continue;
-                const [t, nStr] = k.split(',');
-                const n = parseInt(nStr);
-                while(m[k] >= 3) {
-                    m[k] -= 3;
-                    if(m[k]===0) delete m[k];
-                }
-                while(m[k] >= 1) {
-                    const a = t+','+(n+1), b = t+','+(n+2);
-                    if(!m[a] || !m[b]) break;
-                    m[k]--; m[a]--; m[b]--;
-                    if(m[k]===0) delete m[k];
-                    if(m[a]===0) delete m[a];
-                    if(m[b]===0) delete m[b];
-                }
-            }
-            return Object.keys(m).length === 0;
-        }
-
-        // 红中百搭：把 h 张红中当作任意非缺门花色的牌，判断能否凑成标准型
-        // 采用计数表 + 非降序枚举，同一多重集只枚举一次：27^h -> C(27+h-1, h)
-        function isHuWithHongzhong(cards, hzCount) {
-            if(hzCount <= 0) return isHuBasic(cards);
-
-            const m = {};
-            cards.forEach(c => { const k = cardKey(c); m[k] = (m[k]||0)+1; });
-
-            const validTypes = ['wan','tiao','tong'].filter(t => t !== quemenType);
-            const tiles = [];
-            validTypes.forEach(t => { for(let n = 1; n <= 9; n++) tiles.push(t + ',' + n); });
-
-            // 后缀容量剪枝：从第 i 个牌面起最多还能补多少张（原状态的容量是后续节点容量的上界）
-            const cap = new Array(tiles.length + 1).fill(0);
-            for(let i = tiles.length - 1; i >= 0; i--) {
-                cap[i] = cap[i + 1] + (4 - (m[tiles[i]] || 0));
+                const title = opts.title ? `<div class="result-title">${opts.title}</div>` : '';
+                return `${title}<table class="result-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
             }
 
-            function dfs(idx, remain) {
-                if(remain === 0) return isHuBasicCounts(m);
-                if(cap[idx] < remain) return false;
-                for(let i = idx; i < tiles.length; i++) {
-                    const k = tiles[i];
-                    if((m[k] || 0) >= 4) continue;
-                    m[k] = (m[k] || 0) + 1;
-                    const hit = dfs(i, remain - 1);   // 仍从 i 起，允许同一牌面被补多次
-                    m[k] -= 1;
-                    if(m[k] === 0) delete m[k];
-                    if(hit) return true;
+            // ---------- 胡牌判定算法 ----------
+            function isHuBasic(cards) {
+                const m = {};
+                cards.forEach(c => { const k = cardKey(c); m[k] = (m[k] || 0) + 1; });
+                return isHuBasicCounts(m);
+            }
+
+            // 与 isHuBasic 语义相同，直接接受「牌面 -> 张数」计数表
+            function isHuBasicCounts(m) {
+                const keys = Object.keys(m);
+                for (const eye of keys) {
+                    if (m[eye] < 2) continue;
+                    const cp = { ...m };
+                    cp[eye] -= 2;
+                    if (cp[eye] === 0) delete cp[eye];
+                    if (checkGroup(cp)) return true;
                 }
                 return false;
             }
 
-            return dfs(0, hzCount);
-        }
-
-        // ---------- 七小对族判定（新增）----------
-        // 当前生效的红中数量（未开启血流红中时恒为 0）
-        function getHzCount() { return isEnhanceMode ? hongzhongCount : 0; }
-
-        // 「清一色 / 含根」两个标志组合成牌型名
-        function qiXiaoDuiLabel(qing, gen) {
-            if(qing && gen) return '清龙七小对';
-            if(gen) return '龙七小对';
-            if(qing) return '清七小对';
-            return '七小对';
-        }
-
-        // 对子型判定：不成立返回 null，成立返回 { label, qing, gen }
-        // 前提：手牌张数 + 红中张数必须等于 14
-        function checkQiXiaoDui(cards, hzCount) {
-            if(cards.length + hzCount !== 14 || cards.length === 0) return null;
-
-            // 按牌面计数
-            const m = {};
-            cards.forEach(c => { const k = cardKey(c); m[k] = (m[k]||0)+1; });
-
-            // 清一色：手牌全部同一门（红中本身不带花色，故只看手牌）
-            const qing = new Set(cards.map(c => c.type)).size === 1;
-
-            // 每个牌面可补的红中张数：补后计数必须落在 {2, 4}
-            const options = Object.keys(m).map(k => {
-                const cnt = m[k], list = [];
-                const maxW = Math.min(hzCount, 4);
-                for(let w = 0; w <= maxW; w++) {
-                    if(cnt + w === 2 || cnt + w === 4) list.push(w);
-                }
-                return { key: k, list };
-            });
-            if(options.some(o => o.list.length === 0)) return null;
-
-            // 候选少的先试，减少回溯
-            options.sort((a, b) => a.list.length - b.list.length);
-
-            let gen = false, ok = false;
-            (function dfs(i, remain) {
-                if(i === options.length) {
-                    // 剩余红中两两成对
-                    if(remain % 2 === 0) ok = true;
-                    return;
-                }
-                const o = options[i];
-                for(const w of o.list) {
-                    if(w > remain) continue;
-                    const prevGen = gen;
-                    if(m[o.key] + w === 4) gen = true;   // 补成 4 张即含根（红中自身成对不算根）
-                    dfs(i + 1, remain - w);
-                    if(ok) return;
-                    gen = prevGen;
-                }
-            })(0, hzCount);
-
-            if(!ok) return null;
-            return { label: qiXiaoDuiLabel(qing, gen), qing: qing, gen: gen };
-        }
-
-        // ---------- 牌型分类：平胡 / 碰碰胡 ----------
-        // 碰碰胡 = 1 个将 + 全部刻子（无顺子）。将 2 张，其余牌面各 3 张，
-        // 所以「减掉将之后每个牌面计数都能被 3 整除」即为碰碰胡。
-        // 该判定同样适配工具既有的小张数胡牌口径（如 5 张 = 111 + 22）。
-        function isPengPengHuBasic(cards) {
-            const m = {};
-            cards.forEach(c => { const k = cardKey(c); m[k] = (m[k]||0)+1; });
-            const keys = Object.keys(m);
-            for(const eye of keys) {
-                if(m[eye] < 2) continue;
-                let ok = true;
-                for(const k of keys) {
-                    if((m[k] - (k === eye ? 2 : 0)) % 3 !== 0) { ok = false; break; }
-                }
-                if(ok) return true;
-            }
-            return false;
-        }
-
-        // 碰碰胡 + 红中百搭：把红中补到牌面上使最终计数落在 {2, 3}，
-        // 2 为将（全局唯一），3 为刻子；剩余红中只可能是 0 / 3（自凑刻子）/ 2（自凑将）
-        function isPengPengHuWithHz(cards, hzCount) {
-            const m = {};
-            cards.forEach(c => { const k = cardKey(c); m[k] = (m[k]||0)+1; });
-            const keys = Object.keys(m);
-
-            let ok = false;
-            (function dfs(i, remain, eyeUsed) {
-                if(ok) return;
-                if(i === keys.length) {
-                    if(remain === 0 || remain === 3) ok = true;
-                    else if(remain === 2 && !eyeUsed) ok = true;
-                    return;
-                }
-                const cnt = m[keys[i]];
-                const maxW = Math.min(remain, 4 - cnt);
-                for(let w = 0; w <= maxW; w++) {
-                    const fin = cnt + w;
-                    if(fin !== 2 && fin !== 3) continue;
-                    const isEye = fin === 2;
-                    if(isEye && eyeUsed) continue;
-                    dfs(i + 1, remain - w, eyeUsed || isEye);
-                    if(ok) return;
-                }
-            })(0, hzCount, false);
-
-            return ok;
-        }
-
-        function isPengPengHu(cards, hzCount) {
-            const hz = hzCount || 0;
-            return hz > 0 ? isPengPengHuWithHz(cards, hz) : isPengPengHuBasic(cards);
-        }
-
-        // 统一分析入口：返回 { hu, ping, peng, qidui }
-        // - qidui: 七小对族子型名，空串表示不成立（与标准型互相独立，可同时成立）
-        // - peng / ping 互斥：碰碰胡优先；碰碰胡必然是合法标准型，故成立即短路
-        function analyzeHuDetail(cards, hzCount) {
-            const hz = hzCount || 0;
-
-            let qidui = '';
-            if(cards.length + hz === 14) {
-                const q = checkQiXiaoDui(cards, hz);
-                if(q) qidui = q.label;
-            }
-
-            const peng = isPengPengHu(cards, hz);
-            const ping = peng ? false : (hz > 0 ? isHuWithHongzhong(cards, hz) : isHuBasic(cards));
-
-            return { hu: peng || ping || !!qidui, ping: ping, peng: peng, qidui: qidui };
-        }
-
-        // 手牌本身的牌型名集合（用于自摸提示）
-        function handTypeNames(detail) {
-            const names = [];
-            if(detail.peng) names.push('碰碰胡');
-            if(detail.ping) names.push('平胡');
-            if(detail.qidui) names.push(detail.qidui);
-            return names;
-        }
-
-        // 计算听牌（基于给定的手牌数组）
-        // 改进：听牌计算中加入花色数量校验
-        function getTingList(cards) {
-            // 先校验手牌花色数量
-            const handTypes = new Set(cards.map(c => c.type));
-            let effectiveTypes = handTypes;
-            if (isEnhanceMode) {
-                if (quemenType !== 'none') {
-                    // 红中模式下，缺门花色不应出现在手牌中（生成时已限制，但以防万一）
-                    if (handTypes.has(quemenType)) {
-                        // 如果出现，直接返回空听牌
-                        return [];
+            // 消刻子 + 消顺子；字牌（feng）只能成刻，绝不参与顺子
+            function checkGroup(g) {
+                const m = { ...g };
+                const keys = Object.keys(m).sort();
+                for (const k of keys) {
+                    if (!m[k]) continue;
+                    const [t, nStr] = k.split(',');
+                    const n = parseInt(nStr, 10);
+                    while (m[k] >= 3) {
+                        m[k] -= 3;
+                        if (m[k] === 0) delete m[k];
+                    }
+                    if (t === HONOR_SUIT) continue;   // 字牌不能组顺子
+                    while (m[k] >= 1) {
+                        if (n > 7) break;
+                        const a = t + ',' + (n + 1), b = t + ',' + (n + 2);
+                        if (!m[a] || !m[b]) break;
+                        m[k]--; m[a]--; m[b]--;
+                        if (m[k] === 0) delete m[k];
+                        if (m[a] === 0) delete m[a];
+                        if (m[b] === 0) delete m[b];
                     }
                 }
-            } else {
-                // 普通模式：手牌花色不能超过2门
-                if (handTypes.size > 2) {
-                    return [];
-                }
+                return Object.keys(m).length === 0;
             }
 
-            // 确定可以听的牌的花色范围
-            let allowedTypes;
-            if (isEnhanceMode) {
-                allowedTypes = ['wan','tiao','tong'].filter(t => t !== quemenType);
-            } else {
-                // 普通模式：听牌只能从手牌已有的花色中产生（如果手牌只有一门，听牌也是那一门；如果两门，两门都可能）
-                allowedTypes = [...handTypes];
-            }
+            // 红中百搭：把 h 张红中当作任意非缺门花色的牌，判断能否凑成标准型
+            // 采用计数表 + 非降序枚举，同一多重集只枚举一次
+            function isHuWithHongzhong(cards, hzCount) {
+                if (hzCount <= 0) return isHuBasic(cards);
 
-            const all = [];
-            allowedTypes.forEach(t => { for (let n = 1; n <= 9; n++) all.push({ type: t, num: n }); });
+                const m = {};
+                cards.forEach(c => { const k = cardKey(c); m[k] = (m[k] || 0) + 1; });
 
-            // 返回元素带牌型分类：{ type, num, ping, peng, qidui }
-            const hz = getHzCount();
-            const tings = [];
-            all.forEach(p => {
-                const cnt = cards.filter(c => c.type === p.type && c.num === p.num).length;
-                if (cnt >= 4) return;
-                const res = analyzeHuDetail([...cards, p], hz);
-                if (res.hu) tings.push({ type: p.type, num: p.num, ping: res.ping, peng: res.peng, qidui: res.qidui });
-            });
-            return tings;
-        }
+                const validTypes = NUM_SUITS.filter(t => t !== quemenType);
+                const tiles = [];
+                validTypes.forEach(t => { for (let n = 1; n <= 9; n++) tiles.push(t + ',' + n); });
 
-        // ---------- 计算器模式功能 ----------
-        function calcCompute() {
-            const total = handCards.length + (isEnhanceMode ? hongzhongCount : 0);
-            const allowedSizes = [1, 4, 7, 10, 13];
-            const extraSizes = [2, 5, 8, 11, 14]; // 摸进一张后的状态
-
-            // 总牌数校验
-            if (!allowedSizes.includes(total) && !extraSizes.includes(total)) {
-                showResult(`❌ 总牌数${total}：必须为 1/4/7/10/13 或 2/5/8/11/14`, 'error');
-                return;
-            }
-
-            // 花色校验
-            let cardTypes = new Set(handCards.map(c => c.type));
-            if (isEnhanceMode && quemenType !== 'none') cardTypes.delete(quemenType);
-            if (cardTypes.size > 2) {
-                showResult(`❌ 有效花色${cardTypes.size}门：最多2门`, 'error');
-                return;
-            }
-
-            // ========== 摸进一张后的处理 (2/5/8/11/14) ==========
-            if (extraSizes.includes(total)) {
-                // 1. 先判断自摸
-                const ziMo = analyzeHuDetail(handCards, getHzCount());
-                if (ziMo.hu) {
-                    const names = handTypeNames(ziMo);
-                    showResult(names.length ? `🎉 自摸！${names.join(' / ')}` : `🎉 自摸！胡了`, 'success');
-                    return;
+                // 后缀容量剪枝
+                const cap = new Array(tiles.length + 1).fill(0);
+                for (let i = tiles.length - 1; i >= 0; i--) {
+                    cap[i] = cap[i + 1] + (4 - (m[tiles[i]] || 0));
                 }
 
-                // 2. 遍历打出每一张普通牌（红中不能打，只遍历 handCards）
-                const seen = new Set();        // 去重：相同牌面只算一次
-                const rows = [];
-
-                for (let i = 0; i < handCards.length; i++) {
-                    const discard = handCards[i];
-                    const key = cardKey(discard);
-                    if (seen.has(key)) continue;
-                    seen.add(key);
-
-                    // 构造打出后的手牌
-                    const newHand = handCards.filter((_, idx) => idx !== i);
-                    const tingList = getTingList(newHand);
-
-                    rows.push(Object.assign(
-                        { head: `打 ${discard.num}${typeToChinese(discard.type)}` },
-                        splitTingByType(tingList)
-                    ));
+                function dfs(idx, remain) {
+                    if (remain === 0) return isHuBasicCounts(m);
+                    if (cap[idx] < remain) return false;
+                    for (let i = idx; i < tiles.length; i++) {
+                        const k = tiles[i];
+                        if ((m[k] || 0) >= 4) continue;
+                        m[k] = (m[k] || 0) + 1;
+                        const hit = dfs(i, remain - 1);
+                        m[k] -= 1;
+                        if (m[k] === 0) delete m[k];
+                        if (hit) return true;
+                    }
+                    return false;
                 }
 
-                if (rows.length === 0) {
-                    showResult('❌ 无牌可打', 'error');
-                    return;
-                }
+                return dfs(0, hzCount);
+            }
 
-                const tableHtml = renderResultTable({
-                    title: `💡 摸进后（${total}张）→ 打后 ${total - 1}张`,
-                    headLabel: '打出',
-                    rows: rows
+            // ---------- 七小对族判定（仅川麻）----------
+            // 当前生效的红中数量（敲麻恒为 0）
+            function getHzCount() {
+                return (currentGame === 'chuanma' && isEnhanceMode) ? hongzhongCount : 0;
+            }
+
+            function qiXiaoDuiLabel(qing, gen) {
+                if (qing && gen) return '清龙七小对';
+                if (gen) return '龙七小对';
+                if (qing) return '清七小对';
+                return '七小对';
+            }
+
+            function checkQiXiaoDui(cards, hzCount) {
+                if (cards.length + hzCount !== 14 || cards.length === 0) return null;
+
+                const m = {};
+                cards.forEach(c => { const k = cardKey(c); m[k] = (m[k] || 0) + 1; });
+
+                const qing = new Set(cards.map(c => c.type)).size === 1;
+
+                const options = Object.keys(m).map(k => {
+                    const cnt = m[k], list = [];
+                    const maxW = Math.min(hzCount, 4);
+                    for (let w = 0; w <= maxW; w++) {
+                        if (cnt + w === 2 || cnt + w === 4) list.push(w);
+                    }
+                    return { key: k, list };
                 });
-                if (tableHtml) {
-                    showResult(tableHtml, 'info');
+                if (options.some(o => o.list.length === 0)) return null;
+
+                options.sort((a, b) => a.list.length - b.list.length);
+
+                let gen = false, ok = false;
+                (function dfs(i, remain) {
+                    if (i === options.length) {
+                        if (remain % 2 === 0) ok = true;
+                        return;
+                    }
+                    const o = options[i];
+                    for (const w of o.list) {
+                        if (w > remain) continue;
+                        const prevGen = gen;
+                        if (m[o.key] + w === 4) gen = true;
+                        dfs(i + 1, remain - w);
+                        if (ok) return;
+                        gen = prevGen;
+                    }
+                })(0, hzCount);
+
+                if (!ok) return null;
+                return { label: qiXiaoDuiLabel(qing, gen), qing: qing, gen: gen };
+            }
+
+            // ---------- 牌型分类：平胡 / 碰碰胡 ----------
+            function isPengPengHuBasic(cards) {
+                const m = {};
+                cards.forEach(c => { const k = cardKey(c); m[k] = (m[k] || 0) + 1; });
+                const keys = Object.keys(m);
+                for (const eye of keys) {
+                    if (m[eye] < 2) continue;
+                    let ok = true;
+                    for (const k of keys) {
+                        if ((m[k] - (k === eye ? 2 : 0)) % 3 !== 0) { ok = false; break; }
+                    }
+                    if (ok) return true;
+                }
+                return false;
+            }
+
+            function isPengPengHuWithHz(cards, hzCount) {
+                const m = {};
+                cards.forEach(c => { const k = cardKey(c); m[k] = (m[k] || 0) + 1; });
+                const keys = Object.keys(m);
+
+                let ok = false;
+                (function dfs(i, remain, eyeUsed) {
+                    if (ok) return;
+                    if (i === keys.length) {
+                        if (remain === 0 || remain === 3) ok = true;
+                        else if (remain === 2 && !eyeUsed) ok = true;
+                        return;
+                    }
+                    const cnt = m[keys[i]];
+                    const maxW = Math.min(remain, 4 - cnt);
+                    for (let w = 0; w <= maxW; w++) {
+                        const fin = cnt + w;
+                        if (fin !== 2 && fin !== 3) continue;
+                        const isEye = fin === 2;
+                        if (isEye && eyeUsed) continue;
+                        dfs(i + 1, remain - w, eyeUsed || isEye);
+                        if (ok) return;
+                    }
+                })(0, hzCount, false);
+
+                return ok;
+            }
+
+            function isPengPengHu(cards, hzCount) {
+                const hz = hzCount || 0;
+                return hz > 0 ? isPengPengHuWithHz(cards, hz) : isPengPengHuBasic(cards);
+            }
+
+            // ---------- 清一色 / 混一色（仅敲麻）----------
+            // 序数花色集合 + 字牌张数
+            function suitStats(cards) {
+                const suits = new Set();
+                let honorCount = 0;
+                cards.forEach(c => {
+                    if (c.type === HONOR_SUIT) honorCount++;
+                    else suits.add(c.type);
+                });
+                return { suits, honorCount };
+            }
+
+            // 清一色：无字牌 + 仅一门序数牌；混一色：有字牌 + 仅一门序数牌
+            function checkColorType(cards) {
+                const s = suitStats(cards);
+                if (s.suits.size !== 1) return { qingyise: false, hunyise: false };
+                return { qingyise: s.honorCount === 0, hunyise: s.honorCount > 0 };
+            }
+
+            // 统一分析入口：返回 { hu, ping, peng, qidui, qingyise, hunyise }
+            function analyzeHuDetail(cards, hzCount) {
+                const hz = hzCount || 0;
+
+                let qidui = '';
+                if (currentGame === 'chuanma' && cards.length + hz === 14) {
+                    const q = checkQiXiaoDui(cards, hz);
+                    if (q) qidui = q.label;
+                }
+
+                const peng = isPengPengHu(cards, hz);
+                const ping = peng ? false : (hz > 0 ? isHuWithHongzhong(cards, hz) : isHuBasic(cards));
+
+                const color = (currentGame === 'qiaoma')
+                    ? checkColorType(cards)
+                    : { qingyise: false, hunyise: false };
+
+                return {
+                    hu: peng || ping || !!qidui,
+                    ping: ping,
+                    peng: peng,
+                    qidui: qidui,
+                    qingyise: color.qingyise,
+                    hunyise: color.hunyise
+                };
+            }
+
+            // 手牌本身的牌型名集合（用于自摸提示）
+            function handTypeNames(detail) {
+                const names = [];
+                if (detail.peng) names.push('碰碰胡');
+                if (detail.ping) names.push('平胡');
+                if (detail.qidui) names.push(detail.qidui);
+                if (detail.qingyise) names.push('清一色');
+                if (detail.hunyise) names.push('混一色');
+                return names;
+            }
+
+            // 计算听牌（基于给定的手牌数组）
+            function getTingList(cards) {
+                const c = cfg();
+                const handTypes = new Set(cards.map(t => t.type));
+
+                // 确定可以听的牌的花色范围
+                let allowedTypes;
+                if (currentGame === 'qiaoma') {
+                    // 敲麻：不限制花色门数，万条筒 + 字牌全量
+                    allowedTypes = c.suits.slice();
+                } else if (isEnhanceMode) {
+                    // 川麻·血流红中：手牌不得含缺门，听口为非缺门三门
+                    if (quemenType !== 'none' && handTypes.has(quemenType)) return [];
+                    allowedTypes = NUM_SUITS.filter(t => t !== quemenType);
                 } else {
-                    showResult(`💡 摸进后（${total}张）→ 打后 ${total - 1}张：各打法均不听`, 'info');
+                    // 川麻·普通：手牌花色不得超两门，听口只在已有花色中产生
+                    if (handTypes.size > c.maxSuits) return [];
+                    allowedTypes = [...handTypes];
                 }
-                return;
+
+                const all = [];
+                allowedTypes.forEach(t => {
+                    const maxNum = (t === HONOR_SUIT) ? 4 : 9;
+                    for (let n = 1; n <= maxNum; n++) all.push({ type: t, num: n });
+                });
+
+                const hz = getHzCount();
+                const tings = [];
+                all.forEach(p => {
+                    const cnt = cards.filter(x => x.type === p.type && x.num === p.num).length;
+                    if (cnt >= 4) return;
+                    const res = analyzeHuDetail([...cards, p], hz);
+                    if (res.hu) {
+                        tings.push({
+                            type: p.type, num: p.num,
+                            ping: res.ping, peng: res.peng, qidui: res.qidui,
+                            qingyise: res.qingyise, hunyise: res.hunyise
+                        });
+                    }
+                });
+                return tings;
             }
 
-            // ========== 普通听牌 (1/4/7/10/13) ==========
-            const ting = getTingList(handCards);
-            if (ting.length === 0) {
-                showResult(`❌ ${total}张：不听`, 'error');
-                return;
-            }
-            showResult(renderResultTable({
-                headLabel: '张数',
-                rows: [Object.assign({ head: `${total}张` }, splitTingByType(ting))]
-            }), 'success');
-        }
-
-        
-        // ---------- 练习模式功能（改进版：强制有听牌）----------
-        // 改进：生成手牌时强制花色合规
-        function generatePracticeHand() {
-            const targetTotal = parseInt(handSizeSelect.value);
-            const hz = isEnhanceMode ? hongzhongCount : 0;
-            const normalCount = targetTotal - hz;
-            
-            // 确定有效花色集合
-            let validTypes;
-            if (isEnhanceMode) {
-                // 血流红中：排除缺门
-                validTypes = ['wan','tiao','tong'].filter(t => t !== quemenType);
-            } else {
-                // 普通模式：随机选1~2门花色（不能三门）
-                const allTypes = ['wan','tiao','tong'];
-                const typeCount = Math.random() < 0.5 ? 1 : 2; // 一半概率一门，一半两门
-                const shuffled = [...allTypes].sort(() => Math.random() - 0.5);
-                validTypes = shuffled.slice(0, typeCount);
+            // 单行听牌表（听牌态通用）
+            function tingTableHtml(total, tingList) {
+                return renderResultTable({
+                    headLabel: '张数',
+                    rows: [Object.assign({ head: `${total}张` }, splitTingByType(tingList))]
+                });
             }
 
-            if (validTypes.length === 0) {
-                alert('请设置有效的缺门或花色选择');
-                return;
-            }
+            // ---------- 计算器模式功能 ----------
+            function calcCompute() {
+                const total = handCards.length + getHzCount();
+                const allowedSizes = [1, 4, 7, 10, 13];
+                const extraSizes = [2, 5, 8, 11, 14]; // 摸进一张后的状态
 
-            let maxAttempts = 200;
-            let foundValidHand = false;
-            let generatedCards = [];
-
-            while (maxAttempts-- > 0) {
-                let newCards = [];
-                let attempts = 0;
-                while (newCards.length < normalCount && attempts < 500) {
-                    const t = validTypes[Math.floor(Math.random() * validTypes.length)];
-                    const n = Math.floor(Math.random() * 9) + 1;
-                    const cnt = newCards.filter(c => c.type === t && c.num === n).length;
-                    if (cnt < 4) newCards.push({ type: t, num: n });
-                    attempts++;
-                }
-                if (newCards.length !== normalCount) continue;
-
-                // 检查听牌（听牌函数内部会校验花色数量）
-                const ting = getTingList(newCards);
-                if (ting.length > 0) {
-                    generatedCards = newCards;
-                    foundValidHand = true;
-                    break;
-                }
-            }
-
-            if (!foundValidHand) {
-                alert('暂时无法生成可听牌的练习手牌，请调整设置后再试。');
-                // 兜底
-                let newCards = [];
-                while (newCards.length < normalCount) {
-                    const t = validTypes[Math.floor(Math.random() * validTypes.length)];
-                    const n = Math.floor(Math.random() * 9) + 1;
-                    const cnt = newCards.filter(c => c.type === t && c.num === n).length;
-                    if (cnt < 4) newCards.push({ type: t, num: n });
-                }
-                generatedCards = newCards;
-            }
-
-            practiceHandCards = generatedCards;
-            renderHandCards();
-            resultEl.innerHTML = '';
-        }
-
-        function showPracticeAnswer() {
-            const total = practiceHandCards.length + getHzCount();
-            // 检查是否已胡牌（牌数14？这里练习模式手牌数为1/4/7/10/13，不会直接胡，但以防万一）
-            if (total === 14) {
-                const hu = analyzeHuDetail(practiceHandCards, getHzCount());
-                if (hu.hu) {
-                    const names = handTypeNames(hu);
-                    showResult(names.length ? `🎉 当前手牌已胡牌！${names.join(' / ')}` : `🎉 当前手牌已胡牌！`, 'info');
+                if (!allowedSizes.includes(total) && !extraSizes.includes(total)) {
+                    showResult(`❌ 总牌数${total}：必须为 1/4/7/10/13 或 2/5/8/11/14`, 'error');
                     return;
                 }
-            }
-            
-            const ting = getTingList(practiceHandCards);
-            if (ting.length === 0) {
-                showResult(`❌ ${total}张：不听`, 'error');
-                return;
-            }
-            showResult(renderResultTable({
-                headLabel: '张数',
-                rows: [Object.assign({ head: `${total}张` }, splitTingByType(ting))]
-            }), 'success');
-        }
 
-        // ---------- 事件绑定 ----------
-        // 模式切换
-        modeBtns.forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+                // 花色门数校验（仅川麻）
+                if (currentGame === 'chuanma') {
+                    const cardTypes = new Set(handCards.map(t => t.type));
+                    if (isEnhanceMode && quemenType !== 'none') cardTypes.delete(quemenType);
+                    if (cardTypes.size > cfg().maxSuits) {
+                        showResult(`❌ 有效花色${cardTypes.size}门：最多${cfg().maxSuits}门`, 'error');
+                        return;
+                    }
+                }
 
-        // 计算器：花色切换
-        colorTabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                colorTabs.forEach(t=>t.classList.remove('active'));
-                tab.classList.add('active');
-                currentType = tab.dataset.type;
-                updateNumBtnColor();
+                // ========== 摸进一张后的处理 (2/5/8/11/14) ==========
+                if (extraSizes.includes(total)) {
+                    // 1. 先判断自摸
+                    const ziMo = analyzeHuDetail(handCards, getHzCount());
+                    if (ziMo.hu) {
+                        const names = handTypeNames(ziMo);
+                        showResult(names.length ? `🎉 自摸！${names.join(' / ')}` : `🎉 自摸！胡了`, 'success');
+                        return;
+                    }
+
+                    // 2. 遍历打出每一张普通牌（红中不能打，只遍历 handCards）
+                    const seen = new Set();
+                    const rows = [];
+
+                    for (let i = 0; i < handCards.length; i++) {
+                        const discard = handCards[i];
+                        const key = cardKey(discard);
+                        if (seen.has(key)) continue;
+                        seen.add(key);
+
+                        const newHand = handCards.filter((_, idx) => idx !== i);
+                        const tingList = getTingList(newHand);
+
+                        rows.push(Object.assign(
+                            { head: `打 ${tileName(discard)}` },
+                            splitTingByType(tingList)
+                        ));
+                    }
+
+                    if (rows.length === 0) {
+                        showResult('❌ 无牌可打', 'error');
+                        return;
+                    }
+
+                    const tableHtml = renderResultTable({
+                        title: `💡 摸进后（${total}张）→ 打后 ${total - 1}张`,
+                        headLabel: '打出',
+                        rows: rows
+                    });
+                    if (tableHtml) {
+                        showResult(tableHtml, 'info');
+                    } else {
+                        showResult(`💡 摸进后（${total}张）→ 打后 ${total - 1}张：各打法均不听`, 'info');
+                    }
+                    return;
+                }
+
+                // ========== 普通听牌 (1/4/7/10/13) ==========
+                const ting = getTingList(handCards);
+                if (ting.length === 0) {
+                    showResult(`❌ ${total}张：不听`, 'error');
+                    return;
+                }
+                showResult(tingTableHtml(total, ting), 'success');
+            }
+
+            // ---------- 练习模式：发牌 ----------
+            // 随机取一张合法牌（同一牌面最多 4 张）
+            function randomCard(types, bucket) {
+                const t = types[Math.floor(Math.random() * types.length)];
+                const maxNum = (t === HONOR_SUIT) ? 4 : 9;
+                const n = Math.floor(Math.random() * maxNum) + 1;
+                const cnt = bucket.filter(c => c.type === t && c.num === n).length;
+                return (cnt < 4) ? { type: t, num: n } : null;
+            }
+
+            // 敲麻花色组合：覆盖清一色 / 混一色 / 多门，保证四列都能练到
+            function pickQiaomaSuits() {
+                const r = Math.random();
+                const pick = () => NUM_SUITS[Math.floor(Math.random() * NUM_SUITS.length)];
+                if (r < 0.34) return [pick()];                                      // 清一色向
+                if (r < 0.64) return [pick(), HONOR_SUIT];                          // 混一色向
+                if (r < 0.9) {
+                    const two = [...NUM_SUITS].sort(() => Math.random() - 0.5).slice(0, 2);
+                    return Math.random() < 0.5 ? [...two, HONOR_SUIT] : two;        // 两门（可带字）
+                }
+                return [...NUM_SUITS];                                              // 三门
+            }
+
+            // 川麻花色组合
+            function pickChuanmaSuits() {
+                if (isEnhanceMode) return NUM_SUITS.filter(t => t !== quemenType);
+                const typeCount = Math.random() < 0.5 ? 1 : 2;
+                return [...NUM_SUITS].sort(() => Math.random() - 0.5).slice(0, typeCount);
+            }
+
+            // 构造一副必胡的 14 张（4 面子 + 1 将），字牌只作刻子
+            function buildWinningHand14(types) {
+                const numericTypes = types.filter(t => t !== HONOR_SUIT);
+                const wantHun = types.includes(HONOR_SUIT) && numericTypes.length === 1;
+
+                for (let attempt = 0; attempt < 300; attempt++) {
+                    const counts = {};
+                    let ok = true;
+
+                    function add(t, n, k) {
+                        const key = t + ',' + n;
+                        const cur = counts[key] || 0;
+                        if (cur + k > 4) return false;
+                        counts[key] = cur + k;
+                        return true;
+                    }
+
+                    // 4 个面子：随机刻子/顺子（字牌强制刻子）
+                    for (let i = 0; i < 4 && ok; i++) {
+                        const wantKe = Math.random() < 0.5;
+                        let placed = false;
+                        for (let tr = 0; tr < 15 && !placed; tr++) {
+                            const t = types[Math.floor(Math.random() * types.length)];
+                            if (t === HONOR_SUIT || wantKe) {
+                                const n = (t === HONOR_SUIT)
+                                    ? 1 + Math.floor(Math.random() * 4)
+                                    : 1 + Math.floor(Math.random() * 9);
+                                placed = add(t, n, 3);
+                            } else {
+                                const n = 1 + Math.floor(Math.random() * 7);
+                                if (add(t, n, 1)) {
+                                    if (add(t, n + 1, 1)) {
+                                        if (add(t, n + 2, 1)) placed = true;
+                                        else { counts[t + ',' + n]--; counts[t + ',' + (n + 1)]--; }
+                                    } else { counts[t + ',' + n]--; }
+                                }
+                            }
+                        }
+                        if (!placed) ok = false;
+                    }
+                    if (!ok) continue;
+
+                    // 将
+                    let eye = false;
+                    for (let tr = 0; tr < 15 && !eye; tr++) {
+                        const t = types[Math.floor(Math.random() * types.length)];
+                        const n = (t === HONOR_SUIT)
+                            ? 1 + Math.floor(Math.random() * 4)
+                            : 1 + Math.floor(Math.random() * 9);
+                        eye = add(t, n, 2);
+                    }
+                    if (!eye) continue;
+
+                    const cards = [];
+                    Object.keys(counts).forEach(key => {
+                        const parts = key.split(',');
+                        for (let i = 0; i < counts[key]; i++) {
+                            cards.push({ type: parts[0], num: parseInt(parts[1], 10) });
+                        }
+                    });
+                    if (cards.length !== 14) continue;
+
+                    const detail = analyzeHuDetail(cards, 0);
+                    if (!detail.hu) continue;
+                    if (wantHun && !detail.hunyise) continue;   // 强制覆盖混一色
+                    return cards;
+                }
+                return null;
+            }
+
+            // 敲麻 13 张：由 14 张成型牌抽掉一张，保证必听
+            function buildQiaomaHand13() {
+                for (let round = 0; round < 30; round++) {
+                    const types = pickQiaomaSuits();
+                    const full = buildWinningHand14(types);
+                    if (!full) continue;
+                    const idx = Math.floor(Math.random() * full.length);
+                    const hand = full.filter((_, k) => k !== idx);
+                    if (getTingList(hand).length > 0) return hand;
+                }
+                return null;
+            }
+
+            // 拒绝采样：随机摸 normalCount 张，要求有听
+            function sampleTingHand(validTypes, normalCount) {
+                for (let round = 0; round < 200; round++) {
+                    const cards = [];
+                    let guard = 0;
+                    while (cards.length < normalCount && guard < 900) {
+                        guard++;
+                        const c = randomCard(validTypes, cards);
+                        if (c) cards.push(c);
+                    }
+                    if (cards.length !== normalCount) continue;
+                    if (getTingList(cards).length > 0) return cards;
+                }
+                return null;
+            }
+
+            function generatePracticeHand() {
+                const targetTotal = parseInt(handSizeSelect.value, 10);
+                const hz = getHzCount();
+                const normalCount = targetTotal - hz;
+
+                if (normalCount <= 0) {
+                    alert('红中数量不能大于等于手牌张数，请调整设置');
+                    return;
+                }
+
+                // 敲麻 13 张：构造法，保证必听且牌型多样
+                if (currentGame === 'qiaoma' && normalCount === 13) {
+                    const hand = buildQiaomaHand13();
+                    if (hand) {
+                        practiceHandCards = hand;
+                        renderHandCards();
+                        resultEl.innerHTML = '';
+                        return;
+                    }
+                }
+
+                const validTypes = (currentGame === 'qiaoma') ? pickQiaomaSuits() : pickChuanmaSuits();
+                if (validTypes.length === 0) {
+                    alert('请设置有效的缺门或花色选择');
+                    return;
+                }
+
+                let cards = sampleTingHand(validTypes, normalCount);
+                if (!cards && normalCount > 1) {
+                    // 第二次机会：换一组花色再试
+                    const retryTypes = (currentGame === 'qiaoma') ? pickQiaomaSuits() : pickChuanmaSuits();
+                    if (retryTypes.length) cards = sampleTingHand(retryTypes, normalCount);
+                }
+                if (!cards) {
+                    // 兜底：随机发牌（1 张手牌本身不存在听牌，只能普通发牌）
+                    if (normalCount > 1) {
+                        alert('暂时无法生成可听牌的练习手牌，请调整张数或设置后再试。');
+                    }
+                    cards = [];
+                    let guard = 0;
+                    while (cards.length < normalCount && guard < 900) {
+                        guard++;
+                        const c = randomCard(validTypes, cards);
+                        if (c) cards.push(c);
+                    }
+                }
+
+                practiceHandCards = cards;
+                renderHandCards();
+                resultEl.innerHTML = '';
+            }
+
+            function showPracticeAnswer() {
+                const total = practiceHandCards.length + getHzCount();
+                if (total === 14) {
+                    const hu = analyzeHuDetail(practiceHandCards, getHzCount());
+                    if (hu.hu) {
+                        const names = handTypeNames(hu);
+                        showResult(names.length ? `🎉 当前手牌已胡牌！${names.join(' / ')}` : `🎉 当前手牌已胡牌！`, 'info');
+                        return;
+                    }
+                }
+
+                const ting = getTingList(practiceHandCards);
+                if (ting.length === 0) {
+                    showResult(`❌ ${total}张：不听`, 'error');
+                    return;
+                }
+                showResult(tingTableHtml(total, ting), 'success');
+            }
+
+            // ---------- 事件绑定 ----------
+            // 一级：麻将种类
+            gameBtns.forEach(btn => btn.addEventListener('click', () => setGame(btn.dataset.game)));
+
+            // 二级：模式切换
+            modeBtns.forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+
+            // 计算器：花色切换
+            colorTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    currentType = tab.dataset.type;
+                    syncColorTabs();
+                    syncNumArea();
+                });
             });
-        });
 
-        // 计算器：数字加牌
-        numButtons.addEventListener('click', e => {
-            if(!e.target.classList.contains('num-btn')) return;
-            const num = parseInt(e.target.textContent);
-            const cnt = handCards.filter(c => c.type===currentType && c.num===num).length;
-            if(cnt >=4) { showResult('❌ 最多4张', 'error'); return; }
-            handCards.push({type: currentType, num});
-            renderHandCards();
-            resultEl.innerHTML = '';
-        });
+            // 计算器：加牌（1-9 与东南西北共用逻辑）
+            function addTile(num) {
+                const cnt = handCards.filter(c => c.type === currentType && c.num === num).length;
+                if (cnt >= 4) { showResult('❌ 同一牌面最多4张', 'error'); return; }
+                handCards.push({ type: currentType, num: num });
+                renderHandCards();
+                resultEl.innerHTML = '';
+            }
 
-        // 增强模式开关
-        enhanceSwitch.addEventListener('change', () => {
-            isEnhanceMode = enhanceSwitch.checked;
-            hongzhongSetting.classList.toggle('show', isEnhanceMode);
-            hongzhongCount = parseInt(hongzhongCountSelect.value);
-            quemenType = quemenTypeSelect.value;
-            // 切换模式时重新渲染红中显示
-            renderHandCards();
-        });
+            function bindNumGrid(grid) {
+                grid.addEventListener('click', e => {
+                    const btn = e.target.closest('.num-btn');
+                    if (!btn) return;
+                    addTile(parseInt(btn.dataset.num, 10));
+                });
+            }
+            bindNumGrid(numButtons);
+            bindNumGrid(numButtonsFeng);
 
-        hongzhongCountSelect.addEventListener('change', () => {
-            hongzhongCount = parseInt(hongzhongCountSelect.value);
-            renderHandCards();
-        });
-        quemenTypeSelect.addEventListener('change', () => {
-            quemenType = quemenTypeSelect.value;
-            renderHandCards();
-        });
+            // 增强模式开关（仅川麻）
+            enhanceSwitch.addEventListener('change', () => {
+                isEnhanceMode = enhanceSwitch.checked;
+                hongzhongSetting.classList.toggle('show', cfg().allowEnhance && isEnhanceMode);
+                hongzhongCount = parseInt(hongzhongCountSelect.value, 10);
+                quemenType = quemenTypeSelect.value;
+                renderHandCards();
+            });
 
-        // 计算器按钮
-        calcBtn.onclick = calcCompute;
-        clearBtn.onclick = () => {
-            handCards = [];
-            renderHandCards();
-            resultEl.innerHTML = '';
-        };
+            hongzhongCountSelect.addEventListener('change', () => {
+                hongzhongCount = parseInt(hongzhongCountSelect.value, 10);
+                renderHandCards();
+            });
+            quemenTypeSelect.addEventListener('change', () => {
+                quemenType = quemenTypeSelect.value;
+                renderHandCards();
+            });
 
-        // 练习模式按钮
-        practiceRandomBtn.onclick = generatePracticeHand;
-        showAnswerBtn.onclick = showPracticeAnswer;
-        practiceClearBtn.onclick = () => {
-            practiceHandCards = [];
-            renderHandCards();
-            resultEl.innerHTML = '';
-        };
-        
-        // 练习模式切换张数时，可选择重新生成
-        handSizeSelect.addEventListener('change', generatePracticeHand);
+            // 计算器按钮
+            calcBtn.onclick = calcCompute;
+            clearBtn.onclick = () => {
+                handCards = [];
+                renderHandCards();
+                resultEl.innerHTML = '';
+            };
 
-        // 初始化
-        updateNumBtnColor();
-        setMode('calc');
-        renderHandCards();
-    })();
-</script>
+            // 练习模式按钮
+            practiceRandomBtn.onclick = generatePracticeHand;
+            showAnswerBtn.onclick = showPracticeAnswer;
+            practiceClearBtn.onclick = () => {
+                practiceHandCards = [];
+                renderHandCards();
+                resultEl.innerHTML = '';
+            };
+
+            // 练习模式切换张数时重新发牌
+            handSizeSelect.addEventListener('change', generatePracticeHand);
+
+            // 初始化
+            setGame('chuanma');
+            setMode('calc');
+        })();
+    </script>
 </body>
+
 </html>
